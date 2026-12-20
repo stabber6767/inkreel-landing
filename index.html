@@ -135,17 +135,21 @@ footer{padding:40px 0 60px;color:var(--mute);font:14px system-ui,sans-serif;bord
 
 <script>
 // Replace with your real form endpoint (e.g. Formspree: https://formspree.io/f/XXXX) to receive emails.
-var ENDPOINT = "";
+var ENDPOINT = "https://formspree.io/f/xyejnzqj";
 function hook(fid,eid,oid){
-  document.getElementById(fid).addEventListener("submit",function(ev){
+  var form=document.getElementById(fid),ok=document.getElementById(oid),btn=form.querySelector("button");
+  form.addEventListener("submit",function(ev){
     ev.preventDefault();
     var email=document.getElementById(eid).value.trim();
-    if(ENDPOINT){
-      fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({email:email})}).catch(function(){});
-    } else {
-      var l=JSON.parse(localStorage.getItem("waitlist")||"[]");l.push(email);localStorage.setItem("waitlist",JSON.stringify(l));
-    }
-    this.style.display="none";document.getElementById(oid).style.display="block";
+    btn.disabled=true;
+    fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({email:email,source:"inkreel-landing"})})
+      .then(function(r){
+        if(!r.ok) throw new Error("bad status");
+        form.style.display="none";ok.textContent="You're on the list. We'll email you when the beta opens.";ok.style.display="block";
+      })
+      .catch(function(){
+        btn.disabled=false;ok.textContent="Something went wrong. Please try again in a moment.";ok.style.display="block";
+      });
   });
 }
 var v=document.getElementById("v"),s=document.getElementById("snd");
